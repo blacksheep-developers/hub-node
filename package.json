@@ -1,0 +1,19 @@
+{
+  "name": "blacksheep-hub",
+  "version": "1.0.0",
+  "description": "The Black Sheep Hub API for Node.js",
+  "license": "MIT",
+  "author": "StepStone Realty, LLC",
+  "homepage": "https://theblacksheephub.com/developers/docs",
+  "repository": { "type": "git", "url": "git+https://github.com/blacksheep-developers/hub-node.git" },
+  "keywords": ["real estate", "crm", "black sheep hub"],
+  "main": "index.js",
+  "types": "index.d.ts",
+  "files": ["index.js", "index.d.ts", "runtime.js"],
+  "engines": { "node": ">=18" },
+  "devDependencies": { "@types/node": "^22", "typescript": "^5" },
+  "scripts": {
+    "test": "node --test test/hub.test.mjs",
+    "types": "tsc -p test"
+  }
+}

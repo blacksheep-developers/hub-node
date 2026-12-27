@@ -1,0 +1,66 @@
+// Made by sdks/generate.py from the API description. Change that, not this.
+
+/** @param {import('../index.js').BlackSheepHub} hub */
+export async function every(hub) {
+  await hub.contacts.list({"limit": 7, "cursor": "0", "email": "Zoë & Co", "phone": "Zoë & Co", "q": "Zoë & Co", "updated_since": "2027-03-04T15:30:00-06:00", "group_id": 7});
+  for await (const _ of hub.contacts.all({"limit": 7, "email": "Zoë & Co", "phone": "Zoë & Co", "q": "Zoë & Co", "updated_since": "2027-03-04T15:30:00-06:00", "group_id": 7})) { /* read */ }
+  await hub.contacts.create({"last_name": "Zoë & Co", "email": "Zoë & Co", "phone": "Zoë & Co", "phone_secondary": "Zoë & Co", "company": "Zoë & Co", "job_title": "Zoë & Co", "address": "Zoë & Co", "city": "Zoë & Co", "state": "Zoë & Co", "zip": "Zoë & Co", "country": "Zoë & Co", "source": "Zoë & Co", "notes": "Zoë & Co", "type": "Zoë & Co", "first_name": "Zoë & Co"});
+  await hub.contacts.get(7);
+  await hub.contacts.update(7, {"last_name": "Zoë & Co", "email": "Zoë & Co", "phone": "Zoë & Co", "phone_secondary": "Zoë & Co", "company": "Zoë & Co", "job_title": "Zoë & Co", "address": "Zoë & Co", "city": "Zoë & Co", "state": "Zoë & Co", "zip": "Zoë & Co", "country": "Zoë & Co", "source": "Zoë & Co", "notes": "Zoë & Co", "type": "Zoë & Co", "first_name": "Zoë & Co"});
+  await hub.contacts.delete(7);
+  await hub.groups.list();
+  await hub.groups.create({"name": "Zoë & Co", "description": "Zoë & Co"});
+  await hub.groups.get(7);
+  await hub.groups.delete(7);
+  await hub.groups.addContacts(7, {"contact_ids": [7]});
+  await hub.groups.removeContact(7, 7);
+  await hub.notes.list(7);
+  await hub.notes.create(7, {"text": "Zoë & Co", "pinned": true});
+  await hub.tasks.list({"limit": 7, "cursor": "0", "status": "pending", "contact_id": 7, "due_before": "2027-03-04"});
+  for await (const _ of hub.tasks.all({"limit": 7, "status": "pending", "contact_id": 7, "due_before": "2027-03-04"})) { /* read */ }
+  await hub.tasks.create({"description": "Zoë & Co", "due_date": "2027-03-04", "due_time": "Zoë & Co", "priority": "low", "title": "Zoë & Co", "contact_id": 7});
+  await hub.tasks.get(7);
+  await hub.tasks.update(7, {"description": "Zoë & Co", "due_date": "2027-03-04", "due_time": "Zoë & Co", "priority": "low", "title": "Zoë & Co", "completed": true});
+  await hub.tasks.delete(7);
+  await hub.reminders.list({"limit": 7, "cursor": "0", "completed": true});
+  for await (const _ of hub.reminders.all({"limit": 7, "completed": true})) { /* read */ }
+  await hub.reminders.create({"title": "Zoë & Co", "remind_at": "2027-03-04T15:30:00-06:00", "description": "Zoë & Co", "contact_id": 7, "repeats": "one_time", "email": true});
+  await hub.reminders.get(7);
+  await hub.reminders.update(7, {"title": "Zoë & Co", "remind_at": "2027-03-04T15:30:00-06:00", "description": "Zoë & Co", "completed": true});
+  await hub.reminders.delete(7);
+  await hub.pipelines.list();
+  await hub.deals.list({"limit": 7, "cursor": "0", "pipeline_id": 7, "contact_id": 7, "archived": true});
+  for await (const _ of hub.deals.all({"limit": 7, "pipeline_id": 7, "contact_id": 7, "archived": true})) { /* read */ }
+  await hub.deals.create({"description": "Zoë & Co", "deal_type": "Zoë & Co", "contact_id": 7, "pipeline_id": 7, "stage_id": 7, "expected_close_date": "2027-03-04", "property_address": "Zoë & Co", "property_city": "Zoë & Co", "property_state_id": 7, "property_zip": "Zoë & Co", "arv_cents": 7, "asking_price_cents": 7, "repair_estimate_cents": 7, "offer_cash_cents": 7, "source": "Zoë & Co", "probability": 7, "priority": "low", "title": "Zoë & Co", "value_cents": 7});
+  await hub.deals.get(7);
+  await hub.deals.update(7, {"description": "Zoë & Co", "deal_type": "Zoë & Co", "contact_id": 7, "pipeline_id": 7, "stage_id": 7, "expected_close_date": "2027-03-04", "property_address": "Zoë & Co", "property_city": "Zoë & Co", "property_state_id": 7, "property_zip": "Zoë & Co", "arv_cents": 7, "asking_price_cents": 7, "repair_estimate_cents": 7, "offer_cash_cents": 7, "source": "Zoë & Co", "probability": 7, "priority": "low", "title": "Zoë & Co", "value_cents": 7});
+  await hub.deals.delete(7);
+  await hub.appointments.list({"limit": 7, "cursor": "0", "contact_id": 7, "status": "set", "starts_after": "2027-03-04T15:30:00-06:00"});
+  for await (const _ of hub.appointments.all({"limit": 7, "contact_id": 7, "status": "set", "starts_after": "2027-03-04T15:30:00-06:00"})) { /* read */ }
+  await hub.appointments.create({"contact_id": 7, "starts_at": "2027-03-04T15:30:00-06:00", "place": "Zoë & Co", "note": "Zoë & Co", "tell_contact": true});
+  await hub.appointments.get(7);
+  await hub.appointments.move(7, {"starts_at": "2027-03-04T15:30:00-06:00"});
+  await hub.appointments.cancel(7);
+  await hub.campaigns.list();
+  await hub.campaigns.listContacts(7, {"limit": 7, "cursor": "0"});
+  for await (const _ of hub.campaigns.listContactsAll(7, {"limit": 7})) { /* read */ }
+  await hub.campaigns.addContact(7, {"contact_id": 7});
+  await hub.campaigns.stopContact(7, 7);
+  await hub.lists.list();
+  await hub.lists.listContacts(7, {"limit": 7, "cursor": "0"});
+  for await (const _ of hub.lists.listContactsAll(7, {"limit": 7})) { /* read */ }
+  await hub.lists.buy(7, {"max_leads": 7});
+  await hub.account.me();
+  await hub.account.profile();
+  await hub.transactions.list({"status": "open", "limit": 7, "cursor": "0"});
+  for await (const _ of hub.transactions.all({"status": "open", "limit": 7})) { /* read */ }
+  await hub.events.list();
+  await hub.classes.list();
+  await hub.webhooks.list();
+  await hub.webhooks.create({"url": "Zoë & Co", "events": ["Zoë & Co"]});
+  await hub.webhooks.delete(7);
+  await hub.webhooks.enable(7);
+  await hub.webhooks.test(7);
+  await hub.webhooks.deliveries(7, {"limit": 7, "cursor": "0"});
+  for await (const _ of hub.webhooks.deliveriesAll(7, {"limit": 7})) { /* read */ }
+}
