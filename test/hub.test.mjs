@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
 import { BlackSheepHub, HubError, verifyWebhook } from '../index.js';
 import { every } from './every.mjs';
+import { examples } from './examples.mjs';
 import * as samples from './samples.mjs';
 
 const baseUrl = process.env.HUB_TEST_URL;
@@ -26,6 +27,7 @@ test('every call', async () => {
 test('the code we show', async (t) => {
   t.mock.method(console, 'log', () => {}); // its words upset Node 20's test runner
   samples.connect();
+  await examples(hub);
   for (const show of [samples.read, samples.write, samples.errors, samples.buy]) { await show(hub); }
 });
 

@@ -3,7 +3,7 @@ import { BlackSheepHub, HubError, verifyWebhook } from '../index.js';
 
 export function connect() {
   // sample: connect
-  const hub = new BlackSheepHub(process.env.HUB_API_KEY);
+  const hub = new BlackSheepHub(process.env.HUB_API_KEY ?? '');
   // sample end
   return hub;
 }

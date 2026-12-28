@@ -17,7 +17,7 @@ Needs Node.js 18 or newer.
 ```js
 import { BlackSheepHub, HubError, verifyWebhook } from 'blacksheep-hub';
 
-const hub = new BlackSheepHub(process.env.HUB_API_KEY);
+const hub = new BlackSheepHub(process.env.HUB_API_KEY ?? '');
 
 for await (const contact of hub.contacts.all({ q: 'Garcia' })) {
   console.log(contact.first_name, contact.phone);

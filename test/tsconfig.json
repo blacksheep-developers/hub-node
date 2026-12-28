@@ -3,5 +3,5 @@
     "strict": true, "noEmit": true, "allowJs": true, "checkJs": true, "skipLibCheck": false,
     "target": "ES2022", "module": "NodeNext", "types": ["node"], "noImplicitAny": true
   },
-  "files": ["hub.test.mjs", "every.mjs", "samples.mjs"]
+  "files": ["hub.test.mjs", "every.mjs", "examples.mjs", "samples.mjs"]
 }
