@@ -180,6 +180,15 @@ export interface Deal {
   source: string | null;
   probability: number | null;
   priority: string | null;
+  earnest_money_due_date: string | null;
+  option_end_date: string | null;
+  inspection_date: string | null;
+  title_commitment_due_date: string | null;
+  title_objection_due_date: string | null;
+  financing_due_date: string | null;
+  assignment_due_date: string | null;
+  buyer_earnest_money_due_date: string | null;
+  dates_done: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date')[];
   archived: boolean;
   created_at: string;
   updated_at: string;
@@ -205,6 +214,24 @@ export interface DealCreate {
   source?: string | null;
   probability?: number | null;
   priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
+  /** Earnest money and option fee */
+  earnest_money_due_date?: string | null;
+  /** End of the option period */
+  option_end_date?: string | null;
+  /** Inspection or walkthrough */
+  inspection_date?: string | null;
+  /** Title commitment */
+  title_commitment_due_date?: string | null;
+  /** Title objections */
+  title_objection_due_date?: string | null;
+  /** Financing approval */
+  financing_due_date?: string | null;
+  /** Assignment signed by */
+  assignment_due_date?: string | null;
+  /** Your buyer's earnest money */
+  buyer_earnest_money_due_date?: string | null;
+  /** The dates already met. Replaces the list */
+  dates_done?: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date')[] | null;
   title: string;
   value_cents?: number;
 }
@@ -234,6 +261,24 @@ export interface DealUpdate {
   source?: string | null;
   probability?: number | null;
   priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
+  /** Earnest money and option fee */
+  earnest_money_due_date?: string | null;
+  /** End of the option period */
+  option_end_date?: string | null;
+  /** Inspection or walkthrough */
+  inspection_date?: string | null;
+  /** Title commitment */
+  title_commitment_due_date?: string | null;
+  /** Title objections */
+  title_objection_due_date?: string | null;
+  /** Financing approval */
+  financing_due_date?: string | null;
+  /** Assignment signed by */
+  assignment_due_date?: string | null;
+  /** Your buyer's earnest money */
+  buyer_earnest_money_due_date?: string | null;
+  /** The dates already met. Replaces the list */
+  dates_done?: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date')[] | null;
   title?: string | null;
   value_cents?: number | null;
 }
@@ -350,6 +395,8 @@ export interface Pipeline {
   name: string;
   is_default: boolean;
   is_shared: boolean;
+  /** True for the agent's own deals, such as wholesale, not a client's */
+  is_own_deals: boolean;
   stages: Stage[];
 }
 export interface PipelineList {
