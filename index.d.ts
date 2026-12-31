@@ -193,6 +193,23 @@ export interface Deal {
   created_at: string;
   updated_at: string;
 }
+export interface DealAnalysis {
+  address: string;
+  condition: 'A' | 'B' | 'C' | 'D' | 'F';
+  /** Worth fixed up */
+  arv: Estimate | null;
+  /** Worth today */
+  as_is: Estimate | null;
+  /** Rent a month */
+  rent: Estimate | null;
+  repairs: Repairs;
+  best_plan: 'wholesale' | 'flip' | 'rental' | 'wrap' | null;
+  plans: PlanResult[];
+  /** What to send for a fuller answer */
+  missing: string[];
+  /** Words to show a person beside the figures */
+  notes: string[];
+}
 export interface DealCreate {
   description?: string | null;
   deal_type?: string | null;
@@ -238,6 +255,27 @@ export interface DealCreate {
 export interface DealPage {
   data: Deal[];
   next_cursor: string | null;
+}
+/** Only the address is needed. Anything you send is used instead of our own figure. */
+export interface DealQuestion {
+  /** Street, city and ZIP code: 100 Sample St, Austin, TX 78701 */
+  address: string;
+  /** What you would pay for it */
+  price_cents?: number | null;
+  /** Repairs to make it like new, before any cushion. The agent's cushion, 10% unless they changed it, is added. */
+  repairs_cents?: number | null;
+  /** Worth fixed up */
+  arv_cents?: number | null;
+  /** Worth today */
+  as_is_cents?: number | null;
+  /** Rent a month */
+  rent_cents?: number | null;
+  /** A is like new, C needs cosmetic work, F is a gut job */
+  condition?: 'A' | 'B' | 'C' | 'D' | 'F' | null;
+  beds?: number | null;
+  baths?: number | null;
+  sqft?: number | null;
+  year_built?: number | null;
 }
 /** Send only what changes. null empties a field. */
 export interface DealUpdate {
@@ -296,6 +334,15 @@ export interface Delivery {
 export interface DeliveryPage {
   data: Delivery[];
   next_cursor: string | null;
+}
+export interface Estimate {
+  cents: number;
+  low_cents: number | null;
+  high_cents: number | null;
+  /** sales: homes sold or leased nearby. county: the county's value. hud: HUD's fair rent. investor_rule: what a cash investor would pay. sent: your own. */
+  basis: 'sales' | 'county' | 'hud' | 'investor_rule' | 'sent';
+  /** How many sales or leases, when basis is sales */
+  based_on: number | null;
 }
 export interface Event {
   id: number;
@@ -403,6 +450,24 @@ export interface PipelineList {
   data: Pipeline[];
   next_cursor: string | null;
 }
+export interface PlanResult {
+  plan: 'wholesale' | 'flip' | 'rental' | 'wrap';
+  /** Against the agent's own targets */
+  grade: 'A' | 'B' | 'C' | 'D' | 'F' | null;
+  /** After every cost, over the whole plan: for a rental, the years it is kept */
+  profit_cents: number | null;
+  /** Cash each month, for a rental or a wrap */
+  monthly_cents: number | null;
+  cash_needed_cents: number | null;
+  /** A year's cash on the cash left in */
+  cash_on_cash_pct: number | null;
+  /** How long the plan runs */
+  months: number | null;
+  /** The most to pay and still meet the agent's targets */
+  max_price_cents: number | null;
+  /** What is missing, when there is no result */
+  why_not: string | null;
+}
 export interface Profile {
   id: number;
   first_name: string;
@@ -415,6 +480,27 @@ export interface Profile {
   bio: string;
   photo_url: string | null;
 }
+export interface PropertyRecord {
+  county: string;
+  address: string;
+  city: string | null;
+  zip: string | null;
+  owner_name: string | null;
+  /** The county hides this owner */
+  confidential: boolean;
+  mailing_address: string | null;
+  mailing_city: string | null;
+  mailing_state: string | null;
+  mailing_zip: string | null;
+  year_built: number | null;
+  living_sqft: number | null;
+  land_acres: number | null;
+  /** The county's value */
+  market_value_cents: number | null;
+  tax_year: number | null;
+  /** When the county's file is from */
+  as_of: string | null;
+}
 export interface Purchase {
   list_id: number;
   requested: number;
@@ -425,6 +511,13 @@ export interface Purchase {
   cost_cents: number;
   contact_ids: number[];
   stopped_because: 'no_more_leads' | 'wallet_empty' | null;
+}
+/** In the body, so an address never sits in a web log. */
+export interface RecordQuestion {
+  /** The street address, with any unit: 100 Sample St */
+  address: string;
+  /** Its five digit ZIP code */
+  zip: string;
 }
 export interface Reminder {
   id: number;
@@ -456,6 +549,13 @@ export interface ReminderUpdate {
   remind_at?: string | Date | null;
   description?: string | null;
   completed?: boolean | null;
+}
+export interface Repairs {
+  /** To make it like new */
+  full_cents: number | null;
+  /** To make it ready to rent */
+  rent_ready_cents: number | null;
+  basis: 'estimate' | 'sent';
 }
 export interface Stage {
   id: number;
@@ -670,6 +770,13 @@ export interface Lists {
   buy(listId: number, body: BuyLeads, options?: CallOptions): Promise<Purchase>;
 }
 
+export interface Homes {
+  /** Analyze a deal. Needs `analysis:read`. */
+  analyzeDeal(body: DealQuestion): Promise<DealAnalysis>;
+  /** Look up a county property record. Needs `property:read`. */
+  getPropertyRecord(body: RecordQuestion): Promise<PropertyRecord>;
+}
+
 export interface Transactions {
   /** List the agent's own transactions. Needs `transactions:read`. */
   list(query?: { status?: 'open' | 'closed'; limit?: number; cursor?: string | null }): Promise<TransactionPage>;
@@ -727,6 +834,7 @@ export class BlackSheepHub {
   readonly appointments: Appointments;
   readonly campaigns: Campaigns;
   readonly lists: Lists;
+  readonly homes: Homes;
   readonly transactions: Transactions;
   readonly events: Events;
   readonly classes: Classes;

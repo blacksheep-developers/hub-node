@@ -1,7 +1,7 @@
 'use strict';
 const crypto = require('node:crypto');
 
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const BASE_URL = 'https://theblacksheephub.com/api/developer/v1';
 
 /** The API said no, or could not be reached (then `status` is 0 and `code` is `connection`). */

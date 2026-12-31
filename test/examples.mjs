@@ -209,6 +209,18 @@ export async function examples(hub) {
     console.log(order.bought, order.cost_cents);
   }
   {
+    const analysis = await hub.homes.analyzeDeal({
+      address: '100 Sample St, Austin, TX 78701',
+      price_cents: 17000000,
+      arv_cents: 41000000,
+    });
+    console.log(analysis.best_plan, analysis.condition);
+  }
+  {
+    const record = await hub.homes.getPropertyRecord({ address: '100 Sample St, Austin, TX 78701', zip: '78701' });
+    console.log(record.owner_name, record.year_built);
+  }
+  {
     const me = await hub.account.me();
     console.log(me.app, me.mode);
   }

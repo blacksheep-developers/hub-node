@@ -50,6 +50,8 @@ export async function every(hub) {
   await hub.lists.listContacts(7, {"limit": 7, "cursor": "0"});
   for await (const _ of hub.lists.listContactsAll(7, {"limit": 7})) { /* read */ }
   await hub.lists.buy(7, {"max_leads": 7});
+  await hub.homes.analyzeDeal({"address": "Zoë & Co", "price_cents": 7, "repairs_cents": 7, "arv_cents": 7, "as_is_cents": 7, "rent_cents": 7, "condition": "A", "beds": 7, "baths": 1.5, "sqft": 7, "year_built": 7});
+  await hub.homes.getPropertyRecord({"address": "Zoë & Co", "zip": "Zoë & Co"});
   await hub.account.me();
   await hub.account.profile();
   await hub.transactions.list({"status": "open", "limit": 7, "cursor": "0"});

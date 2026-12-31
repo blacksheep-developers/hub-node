@@ -107,6 +107,13 @@ class Lists {
   buy(listId, body, options = {}) { return this.#http.send('POST', `/lists/${id(listId)}/buy`, { body, key: options.idempotencyKey || newKey() }); }
 }
 
+class Homes {
+  #http;
+  constructor(http) { this.#http = http; }
+  analyzeDeal(body) { return this.#http.send('POST', '/deal-analysis', { body }); }
+  getPropertyRecord(body) { return this.#http.send('POST', '/property-record', { body }); }
+}
+
 class Transactions {
   #http;
   constructor(http) { this.#http = http; }
@@ -152,6 +159,7 @@ class BlackSheepHub {
     this.appointments = new Appointments(http);
     this.campaigns = new Campaigns(http);
     this.lists = new Lists(http);
+    this.homes = new Homes(http);
     this.transactions = new Transactions(http);
     this.events = new Events(http);
     this.classes = new Classes(http);
