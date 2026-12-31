@@ -28,6 +28,10 @@ export async function examples(hub) {
     await hub.contacts.delete(4021);
   }
   {
+    const contact = await hub.contacts.merge(4021, { duplicate_id: 4022 });
+    console.log(contact.id, contact.first_name);
+  }
+  {
     const { data } = await hub.groups.list();
     for (const group of data) {
       console.log(group.id, group.name);
@@ -66,6 +70,16 @@ export async function examples(hub) {
   }
   {
     // all reads every page. list reads one.
+    for await (const message of hub.messages.all(4021)) {
+      console.log(message.id, message.text);
+    }
+  }
+  {
+    const message = await hub.messages.send(4021, { channel: 'text', text: 'Is Thursday at 2 still good?' }, { idempotencyKey: 'order-1042' });
+    console.log(message.id, message.text);
+  }
+  {
+    // all reads every page. list reads one.
     for await (const task of hub.tasks.all()) {
       console.log(task.id, task.title);
     }
@@ -77,6 +91,12 @@ export async function examples(hub) {
       due_date: '2027-03-04',
     });
     console.log(task.id, task.title);
+  }
+  {
+    const { data } = await hub.tasks.people();
+    for (const person of data) {
+      console.log(person.id, person.name);
+    }
   }
   {
     const task = await hub.tasks.get(7);
@@ -245,6 +265,26 @@ export async function examples(hub) {
     for (const ceClass of data) {
       console.log(ceClass.id, ceClass.name);
     }
+  }
+  {
+    const report = await hub.reports.kpis();
+    console.log(report.from_month, report.to_month);
+  }
+  {
+    const { data } = await hub.reports.marketing();
+    for (const row of data) {
+      console.log(row.name, row.profit_cents);
+    }
+  }
+  {
+    // mailCampaignsAll reads every page. mailCampaigns reads one.
+    for await (const mailCampaign of hub.reports.mailCampaignsAll()) {
+      console.log(mailCampaign.name, mailCampaign.responses);
+    }
+  }
+  {
+    const mailCampaign = await hub.reports.mailCampaign(7);
+    console.log(mailCampaign.name, mailCampaign.responses);
   }
   {
     const { data } = await hub.webhooks.list();

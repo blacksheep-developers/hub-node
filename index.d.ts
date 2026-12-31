@@ -101,12 +101,18 @@ export interface Contact {
   zip: string | null;
   country: string | null;
   source: string | null;
+  marketing_channel: string | null;
+  marketing_campaign: string | null;
   type: string;
   notes: string | null;
   tags: string[];
   stage: string | null;
   /** Do not call, text or email this person */
   do_not_contact: boolean;
+  /** Do not text this person */
+  text_opt_out: boolean;
+  /** Send this person no marketing email */
+  email_opt_out: boolean;
   /** Fields the Hub has a value for but cannot share, such as a skip traced phone */
   withheld: string[];
   created_at: string;
@@ -126,10 +132,28 @@ export interface ContactCreate {
   country?: string | null;
   /** Where this person came from */
   source?: string | null;
+  /** How your marketing reached them, like Direct mail */
+  marketing_channel?: string | null;
+  /** Which campaign, like October postcards */
+  marketing_campaign?: string | null;
   notes?: string | null;
   /** Buyer, Seller, Lead and so on */
   type?: string | null;
+  /** Where they are with the agent */
+  stage?: 'prospect' | 'new' | 'contacted' | 'appointment' | 'agreement' | 'closed' | 'nurture' | 'dead' | null;
+  /** Replaces every tag */
+  tags?: string[] | null;
+  /** true: nobody calls, texts or emails them. Only the agent can undo it. */
+  do_not_contact?: boolean | null;
+  /** true: no more texts. Only the agent or the person can undo it. */
+  text_opt_out?: boolean | null;
+  /** true: no more marketing email. Only the agent or the person can undo it. */
+  email_opt_out?: boolean | null;
   first_name: string;
+}
+export interface ContactMerge {
+  /** The contact that goes away. Everything on it moves. */
+  duplicate_id: number;
 }
 export interface ContactPage {
   data: Contact[];
@@ -151,10 +175,28 @@ export interface ContactUpdate {
   country?: string | null;
   /** Where this person came from */
   source?: string | null;
+  /** How your marketing reached them, like Direct mail */
+  marketing_channel?: string | null;
+  /** Which campaign, like October postcards */
+  marketing_campaign?: string | null;
   notes?: string | null;
   /** Buyer, Seller, Lead and so on */
   type?: string | null;
+  /** Where they are with the agent */
+  stage?: 'prospect' | 'new' | 'contacted' | 'appointment' | 'agreement' | 'closed' | 'nurture' | 'dead' | null;
+  /** Replaces every tag */
+  tags?: string[] | null;
+  /** true: nobody calls, texts or emails them. Only the agent can undo it. */
+  do_not_contact?: boolean | null;
+  /** true: no more texts. Only the agent or the person can undo it. */
+  text_opt_out?: boolean | null;
+  /** true: no more marketing email. Only the agent or the person can undo it. */
+  email_opt_out?: boolean | null;
   first_name?: string | null;
+  /** Adds to their tags */
+  add_tags?: string[] | null;
+  /** Takes tags off */
+  remove_tags?: string[] | null;
 }
 export interface Deal {
   id: number;
@@ -177,6 +219,9 @@ export interface Deal {
   asking_price_cents: number | null;
   repair_estimate_cents: number | null;
   offer_cash_cents: number | null;
+  buy_price_cents: number | null;
+  resale_price_cents: number | null;
+  closing_costs_cents: number | null;
   source: string | null;
   probability: number | null;
   priority: string | null;
@@ -188,7 +233,9 @@ export interface Deal {
   financing_due_date: string | null;
   assignment_due_date: string | null;
   buyer_earnest_money_due_date: string | null;
-  dates_done: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date')[];
+  a_to_b_closing_date: string | null;
+  b_to_c_closing_date: string | null;
+  dates_done: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date' | 'a_to_b_closing_date' | 'b_to_c_closing_date')[];
   archived: boolean;
   created_at: string;
   updated_at: string;
@@ -228,6 +275,12 @@ export interface DealCreate {
   asking_price_cents?: number | null;
   repair_estimate_cents?: number | null;
   offer_cash_cents?: number | null;
+  /** Double closing: what the agent pays the seller */
+  buy_price_cents?: number | null;
+  /** Double closing: what the end buyer pays the agent */
+  resale_price_cents?: number | null;
+  /** Double closing: what both closings cost the agent */
+  closing_costs_cents?: number | null;
   source?: string | null;
   probability?: number | null;
   priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
@@ -247,8 +300,12 @@ export interface DealCreate {
   assignment_due_date?: string | null;
   /** Your buyer's earnest money */
   buyer_earnest_money_due_date?: string | null;
+  /** Double closing: the agent buys from the seller */
+  a_to_b_closing_date?: string | null;
+  /** Double closing: the agent resells to the end buyer */
+  b_to_c_closing_date?: string | null;
   /** The dates already met. Replaces the list */
-  dates_done?: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date')[] | null;
+  dates_done?: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date' | 'a_to_b_closing_date' | 'b_to_c_closing_date')[] | null;
   title: string;
   value_cents?: number;
 }
@@ -296,6 +353,12 @@ export interface DealUpdate {
   asking_price_cents?: number | null;
   repair_estimate_cents?: number | null;
   offer_cash_cents?: number | null;
+  /** Double closing: what the agent pays the seller */
+  buy_price_cents?: number | null;
+  /** Double closing: what the end buyer pays the agent */
+  resale_price_cents?: number | null;
+  /** Double closing: what both closings cost the agent */
+  closing_costs_cents?: number | null;
   source?: string | null;
   probability?: number | null;
   priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
@@ -315,8 +378,12 @@ export interface DealUpdate {
   assignment_due_date?: string | null;
   /** Your buyer's earnest money */
   buyer_earnest_money_due_date?: string | null;
+  /** Double closing: the agent buys from the seller */
+  a_to_b_closing_date?: string | null;
+  /** Double closing: the agent resells to the end buyer */
+  b_to_c_closing_date?: string | null;
   /** The dates already met. Replaces the list */
-  dates_done?: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date')[] | null;
+  dates_done?: ('earnest_money_due_date' | 'option_end_date' | 'inspection_date' | 'title_commitment_due_date' | 'title_objection_due_date' | 'financing_due_date' | 'assignment_due_date' | 'buyer_earnest_money_due_date' | 'a_to_b_closing_date' | 'b_to_c_closing_date')[] | null;
   title?: string | null;
   value_cents?: number | null;
 }
@@ -384,6 +451,62 @@ export interface GroupList {
   data: Group[];
   next_cursor: string | null;
 }
+export interface KpiMonth {
+  /** Closed deals the agent bought and resold */
+  double_closings: number;
+  /** Closings that paid a commission. The amounts are not in the API */
+  commission_closings: number;
+  /** Closed, and what it made is not known to this app. Never counted as 0 */
+  closings_without_amount: number;
+  assignment_fees_cents: number;
+  /** Resale price less buy price and closing costs. Below 0 is a loss */
+  double_closing_profit_cents: number;
+  /** Assignment fees plus double-closing profit */
+  made_cents: number;
+  spent_cents: number;
+  qualified_leads: number;
+  cost_per_qualified_lead_cents: number | null;
+  offers: number;
+  contracts: number;
+  closed: number;
+  average_assignment_fee_cents: number | null;
+  average_double_closing_profit_cents: number | null;
+  /** Like 2027-03 */
+  month: string;
+}
+export interface KpiNumbers {
+  /** Closed deals the agent bought and resold */
+  double_closings: number;
+  /** Closings that paid a commission. The amounts are not in the API */
+  commission_closings: number;
+  /** Closed, and what it made is not known to this app. Never counted as 0 */
+  closings_without_amount: number;
+  assignment_fees_cents: number;
+  /** Resale price less buy price and closing costs. Below 0 is a loss */
+  double_closing_profit_cents: number;
+  /** Assignment fees plus double-closing profit */
+  made_cents: number;
+  spent_cents: number;
+  qualified_leads: number;
+  cost_per_qualified_lead_cents: number | null;
+  offers: number;
+  contracts: number;
+  closed: number;
+  average_assignment_fee_cents: number | null;
+  average_double_closing_profit_cents: number | null;
+}
+export interface KpiReport {
+  from_month: string;
+  to_month: string;
+  source: string | null;
+  /** Oldest first */
+  months: KpiMonth[];
+  total: KpiNumbers;
+  /** What source can be */
+  sources: string[];
+  /** True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more */
+  left_out: boolean;
+}
 export interface LeadList {
   id: number;
   name: string;
@@ -398,6 +521,141 @@ export interface LeadListPage {
   data: LeadList[];
   next_cursor: string | null;
 }
+export interface MailCampaign {
+  first_mailed_on: string | null;
+  last_mailed_on: string | null;
+  sent: number;
+  /** Pieces that reached the mailbox */
+  delivered: number;
+  /** How many of delivered had no scan, so the date is worked out */
+  delivered_estimated: number;
+  /** Pieces the post office sent back */
+  returned: number;
+  /** Owners who opened the piece's link, or answered within 90 days of it */
+  responses: number;
+  appointments: number;
+  deals: number;
+  cost_cents: number;
+  cost_per_response_cents: number | null;
+  cost_per_deal_cents: number | null;
+  id: number;
+  name: string;
+  status: 'draft' | 'active' | 'paused' | 'done' | 'archived';
+  created_at: string;
+  started_at: string | null;
+  /** True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more */
+  left_out: boolean;
+}
+export interface MailCampaignDetail {
+  first_mailed_on: string | null;
+  last_mailed_on: string | null;
+  sent: number;
+  /** Pieces that reached the mailbox */
+  delivered: number;
+  /** How many of delivered had no scan, so the date is worked out */
+  delivered_estimated: number;
+  /** Pieces the post office sent back */
+  returned: number;
+  /** Owners who opened the piece's link, or answered within 90 days of it */
+  responses: number;
+  appointments: number;
+  deals: number;
+  cost_cents: number;
+  cost_per_response_cents: number | null;
+  cost_per_deal_cents: number | null;
+  id: number;
+  name: string;
+  status: 'draft' | 'active' | 'paused' | 'done' | 'archived';
+  created_at: string;
+  started_at: string | null;
+  /** True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more */
+  left_out: boolean;
+  steps: MailStep[];
+}
+export interface MailCampaignPage {
+  data: MailCampaign[];
+  next_cursor: string | null;
+}
+export interface MailStep {
+  first_mailed_on: string | null;
+  last_mailed_on: string | null;
+  sent: number;
+  /** Pieces that reached the mailbox */
+  delivered: number;
+  /** How many of delivered had no scan, so the date is worked out */
+  delivered_estimated: number;
+  /** Pieces the post office sent back */
+  returned: number;
+  /** Owners who opened the piece's link, or answered within 90 days of it */
+  responses: number;
+  appointments: number;
+  deals: number;
+  cost_cents: number;
+  cost_per_response_cents: number | null;
+  cost_per_deal_cents: number | null;
+  /** 1 is the first piece */
+  step: number;
+  /** Days after the piece before it */
+  delay_days: number | null;
+}
+export interface MarketingNumbers {
+  /** Closed deals the agent bought and resold */
+  double_closings: number;
+  /** Closings that paid a commission. The amounts are not in the API */
+  commission_closings: number;
+  /** Closed, and what it made is not known to this app. Never counted as 0 */
+  closings_without_amount: number;
+  assignment_fees_cents: number;
+  /** Resale price less buy price and closing costs. Below 0 is a loss */
+  double_closing_profit_cents: number;
+  /** Assignment fees plus double-closing profit */
+  made_cents: number;
+  people: number;
+  leads: number;
+  appointments: number;
+  contracts: number;
+  closed: number;
+  spent_cents: number;
+  cost_per_lead_cents: number | null;
+  cost_per_closing_cents: number | null;
+  /** made_cents less spent_cents. Commissions are not in it */
+  profit_cents: number;
+}
+export interface MarketingReport {
+  by: 'source' | 'channel' | 'campaign';
+  period: '30_days' | '90_days' | '12_months' | 'all_time';
+  /** Most profit first */
+  data: MarketingRow[];
+  total: MarketingNumbers;
+  /** True when some of the agent's people, deals or spending are not in these numbers: they stay inside the Hub, or the agent kept this app to some pipelines or groups. The Hub's own page can show more */
+  left_out: boolean;
+  next_cursor: string | null;
+}
+export interface MarketingRow {
+  /** Closed deals the agent bought and resold */
+  double_closings: number;
+  /** Closings that paid a commission. The amounts are not in the API */
+  commission_closings: number;
+  /** Closed, and what it made is not known to this app. Never counted as 0 */
+  closings_without_amount: number;
+  assignment_fees_cents: number;
+  /** Resale price less buy price and closing costs. Below 0 is a loss */
+  double_closing_profit_cents: number;
+  /** Assignment fees plus double-closing profit */
+  made_cents: number;
+  people: number;
+  leads: number;
+  appointments: number;
+  contracts: number;
+  closed: number;
+  spent_cents: number;
+  cost_per_lead_cents: number | null;
+  cost_per_closing_cents: number | null;
+  /** made_cents less spent_cents. Commissions are not in it */
+  profit_cents: number;
+  /** The source, channel or campaign, or "Not recorded" */
+  name: string;
+}
 export interface Me {
   app: string;
   mode: 'live' | 'test';
@@ -406,6 +664,29 @@ export interface Me {
   permissions: string[];
   monthly_cap_cents: number;
   spent_this_month_cents: number;
+}
+export interface Message {
+  id: number;
+  contact_id: number;
+  channel: 'text' | 'email';
+  direction: 'sent' | 'received';
+  subject: string | null;
+  text: string;
+  /** Who sent it, when it was sent */
+  sent_by: 'agent' | 'app' | 'automatic' | null;
+  created_at: string;
+}
+/** Goes out from the agent's own number or email address, as the agent. */
+export interface MessageCreate {
+  channel: 'text' | 'email';
+  /** What to say. A text can be 1,200 characters at most. */
+  text: string;
+  /** For an email */
+  subject?: string | null;
+}
+export interface MessagePage {
+  data: Message[];
+  next_cursor: string | null;
 }
 export interface NewWebhook {
   id: number;
@@ -572,6 +853,8 @@ export interface Task {
   due_date: string | null;
   due_time: string | null;
   contact_id: number | null;
+  /** Who it is for */
+  assigned_to: number | null;
   completed_at: string | null;
   created_at: string;
   updated_at: string;
@@ -582,12 +865,24 @@ export interface TaskCreate {
   /** 24 hour, Central: 14:30 */
   due_time?: string | null;
   priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
+  /** Someone on the agent's team, from `listTaskPeople` */
+  assigned_to?: number | null;
   title: string;
   contact_id?: number | null;
 }
 export interface TaskPage {
   data: Task[];
   next_cursor: string | null;
+}
+export interface TaskPeople {
+  data: TaskPerson[];
+  next_cursor: string | null;
+}
+export interface TaskPerson {
+  id: number;
+  name: string;
+  /** The agent this app works for */
+  is_agent: boolean;
 }
 /** Send only what changes. */
 export interface TaskUpdate {
@@ -596,6 +891,8 @@ export interface TaskUpdate {
   /** 24 hour, Central: 14:30 */
   due_time?: string | null;
   priority?: 'low' | 'medium' | 'high' | 'urgent' | null;
+  /** Someone on the agent's team, from `listTaskPeople` */
+  assigned_to?: number | null;
   title?: string | null;
   /** true finishes it, false reopens it */
   completed?: boolean | null;
@@ -624,7 +921,7 @@ export interface Webhook {
 export interface WebhookCreate {
   /** An https:// address of yours */
   url: string;
-  /** Any of: contact.created, contact.updated, contact.deleted, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated */
+  /** Any of: contact.created, contact.updated, contact.deleted, contact.stage_changed, contact.do_not_contact, text.received, text.sent, email.received, email.sent, note.created, task.created, task.updated, task.completed, task.deleted, deal.created, deal.updated, deal.deleted, appointment.created, appointment.updated, campaign.joined, campaign.completed, campaign.stopped */
   events: string[];
 }
 export interface WebhookList {
@@ -657,6 +954,8 @@ export interface Contacts {
   update(contactId: number, body: ContactUpdate): Promise<Contact>;
   /** Remove a contact. Needs `contacts:write`. */
   delete(contactId: number): Promise<void>;
+  /** Merge a duplicate into a contact. Needs `contacts:write`. */
+  merge(contactId: number, body: ContactMerge): Promise<Contact>;
 }
 
 export interface Groups {
@@ -674,6 +973,15 @@ export interface Groups {
   removeContact(groupId: number, contactId: number): Promise<void>;
 }
 
+export interface Messages {
+  /** List texts and emails with a contact. Needs `messages:read`. */
+  list(contactId: number, query?: { limit?: number; cursor?: string | null }): Promise<MessagePage>;
+  /** Every row, page after page: for await (const row of ...) */
+  all(contactId: number, query?: { limit?: number }): AsyncGenerator<Message, void, undefined>;
+  /** Send one text or email. Needs `messages:send`. */
+  send(contactId: number, body: MessageCreate, options?: CallOptions): Promise<Message>;
+}
+
 export interface Notes {
   /** List a contact's notes. Needs `notes:read`. */
   list(contactId: number): Promise<NoteList>;
@@ -688,6 +996,8 @@ export interface Tasks {
   all(query?: { limit?: number; status?: 'pending' | 'in_progress' | 'completed' | null; contact_id?: number | null; due_before?: string | null }): AsyncGenerator<Task, void, undefined>;
   /** Add a task. Needs `tasks:write`. */
   create(body: TaskCreate, options?: CallOptions): Promise<Task>;
+  /** List who a task can be given to. Needs `tasks:read`. */
+  people(): Promise<TaskPeople>;
   /** Get a task. Needs `tasks:read`. */
   get(taskId: number): Promise<Task>;
   /** Change, finish or reopen a task. Needs `tasks:write`. */
@@ -777,6 +1087,19 @@ export interface Homes {
   getPropertyRecord(body: RecordQuestion): Promise<PropertyRecord>;
 }
 
+export interface Reports {
+  /** Read the KPI dashboard, month by month. Needs `reports:read`. */
+  kpis(query?: { from_month?: string | null; to_month?: string | null; source?: string | null }): Promise<KpiReport>;
+  /** Read cost, leads, deals and profit by source, channel or campaign. Needs `reports:read`. */
+  marketing(query?: { by?: 'source' | 'channel' | 'campaign'; period?: '30_days' | '90_days' | '12_months' | 'all_time' }): Promise<MarketingReport>;
+  /** List mail campaigns and their results. Needs `reports:read`. */
+  mailCampaigns(query?: { limit?: number; cursor?: string | null; status?: 'draft' | 'active' | 'paused' | 'done' | 'archived' | null }): Promise<MailCampaignPage>;
+  /** Every row, page after page: for await (const row of ...) */
+  mailCampaignsAll(query?: { limit?: number; status?: 'draft' | 'active' | 'paused' | 'done' | 'archived' | null }): AsyncGenerator<MailCampaign, void, undefined>;
+  /** Get one mail campaign, piece by piece. Needs `reports:read`. */
+  mailCampaign(campaignId: number): Promise<MailCampaignDetail>;
+}
+
 export interface Transactions {
   /** List the agent's own transactions. Needs `transactions:read`. */
   list(query?: { status?: 'open' | 'closed'; limit?: number; cursor?: string | null }): Promise<TransactionPage>;
@@ -826,6 +1149,7 @@ export class BlackSheepHub {
   readonly account: Account;
   readonly contacts: Contacts;
   readonly groups: Groups;
+  readonly messages: Messages;
   readonly notes: Notes;
   readonly tasks: Tasks;
   readonly reminders: Reminders;
@@ -835,6 +1159,7 @@ export class BlackSheepHub {
   readonly campaigns: Campaigns;
   readonly lists: Lists;
   readonly homes: Homes;
+  readonly reports: Reports;
   readonly transactions: Transactions;
   readonly events: Events;
   readonly classes: Classes;

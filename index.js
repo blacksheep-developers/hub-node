@@ -18,6 +18,7 @@ class Contacts {
   get(contactId) { return this.#http.send('GET', `/contacts/${id(contactId)}`); }
   update(contactId, body) { return this.#http.send('PATCH', `/contacts/${id(contactId)}`, { body }); }
   delete(contactId) { return this.#http.send('DELETE', `/contacts/${id(contactId)}`); }
+  merge(contactId, body) { return this.#http.send('POST', `/contacts/${id(contactId)}/merge`, { body }); }
 }
 
 class Groups {
@@ -29,6 +30,14 @@ class Groups {
   delete(groupId) { return this.#http.send('DELETE', `/groups/${id(groupId)}`); }
   addContacts(groupId, body, options = {}) { return this.#http.send('POST', `/groups/${id(groupId)}/contacts`, { body, key: options.idempotencyKey || newKey() }); }
   removeContact(groupId, contactId) { return this.#http.send('DELETE', `/groups/${id(groupId)}/contacts/${id(contactId)}`); }
+}
+
+class Messages {
+  #http;
+  constructor(http) { this.#http = http; }
+  list(contactId, query = {}) { return this.#http.send('GET', `/contacts/${id(contactId)}/messages`, { query }); }
+  all(contactId, query = {}) { return this.#http.pages(`/contacts/${id(contactId)}/messages`, query); }
+  send(contactId, body, options = {}) { return this.#http.send('POST', `/contacts/${id(contactId)}/messages`, { body, key: options.idempotencyKey || newKey() }); }
 }
 
 class Notes {
@@ -44,6 +53,7 @@ class Tasks {
   list(query = {}) { return this.#http.send('GET', '/tasks', { query }); }
   all(query = {}) { return this.#http.pages('/tasks', query); }
   create(body, options = {}) { return this.#http.send('POST', '/tasks', { body, key: options.idempotencyKey || newKey() }); }
+  people() { return this.#http.send('GET', '/tasks/people'); }
   get(taskId) { return this.#http.send('GET', `/tasks/${id(taskId)}`); }
   update(taskId, body) { return this.#http.send('PATCH', `/tasks/${id(taskId)}`, { body }); }
   delete(taskId) { return this.#http.send('DELETE', `/tasks/${id(taskId)}`); }
@@ -114,6 +124,16 @@ class Homes {
   getPropertyRecord(body) { return this.#http.send('POST', '/property-record', { body }); }
 }
 
+class Reports {
+  #http;
+  constructor(http) { this.#http = http; }
+  kpis(query = {}) { return this.#http.send('GET', '/reports/kpis', { query }); }
+  marketing(query = {}) { return this.#http.send('GET', '/reports/marketing', { query }); }
+  mailCampaigns(query = {}) { return this.#http.send('GET', '/mail-campaigns', { query }); }
+  mailCampaignsAll(query = {}) { return this.#http.pages('/mail-campaigns', query); }
+  mailCampaign(campaignId) { return this.#http.send('GET', `/mail-campaigns/${id(campaignId)}`); }
+}
+
 class Transactions {
   #http;
   constructor(http) { this.#http = http; }
@@ -151,6 +171,7 @@ class BlackSheepHub {
     this.account = new Account(http);
     this.contacts = new Contacts(http);
     this.groups = new Groups(http);
+    this.messages = new Messages(http);
     this.notes = new Notes(http);
     this.tasks = new Tasks(http);
     this.reminders = new Reminders(http);
@@ -160,6 +181,7 @@ class BlackSheepHub {
     this.campaigns = new Campaigns(http);
     this.lists = new Lists(http);
     this.homes = new Homes(http);
+    this.reports = new Reports(http);
     this.transactions = new Transactions(http);
     this.events = new Events(http);
     this.classes = new Classes(http);
